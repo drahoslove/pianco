@@ -17,10 +17,15 @@ Wants=network-online.target
 [Service]
 WorkingDirectory=/home/pi/tidal-connect
 ExecCondition=/bin/sh -c '! grep -q Roland /proc/asound/cards'
+# the Tidal volume control must exist before the container starts; its value
+# is applied to the DAC's hardware volume by tidal-volume.service
+ExecStartPre=/usr/local/bin/tidal-volume.sh create
 ExecStart=/usr/bin/docker-compose up
 # -t 1: the container ignores SIGTERM, don't wait the default 10s
 # (connect-midi.sh waits for this before starting pianoteq)
 ExecStop=/usr/bin/docker-compose down -t 1
+# hardware volume back to 0 dB for pianoteq
+ExecStopPost=/usr/local/bin/tidal-volume.sh reset
 Restart=on-failure
 RestartSec=10
 
