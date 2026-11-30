@@ -9,6 +9,8 @@
 /usr/bin/curl -s -m 15 http://127.0.0.1:1212/wled/off
 
 /bin/systemctl stop pianoteq
+# DAC is free now: let it play music from the Tidal app
+/bin/systemctl start --no-block tidal-connect
 
 echo "Roland OFF `date +'%Y-%m-%d %H:%M:%S'`" >> /home/pi/roland.event.log
 

@@ -1,0 +1,6 @@
+# local overrides (pi4): the container is started/stopped by tidal-connect.service
+# (only while the piano is off), so docker itself must not restart it
+version: "3"
+services:
+  tidal-connect:
+    restart: "no"

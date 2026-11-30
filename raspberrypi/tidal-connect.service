@@ -1,0 +1,28 @@
+# put into /etc/systemd/system/
+# then `sudo systemctl daemon-reload && sudo systemctl enable tidal-connect`
+#
+# Tidal Connect receiver (https://github.com/GioF71/tidal-connect, cloned to
+# /home/pi/tidal-connect, with .env + docker-compose.override.yaml for this Pi).
+#
+# Runs only while the piano is off: pianoteq uses the DAC exclusively.
+# disconnect-midi.sh starts it, connect-midi.sh stops it; at boot it starts
+# only if the piano is off (pianoteq.service has the opposite condition).
+
+[Unit]
+Description=Tidal Connect (while the piano is off)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/home/pi/tidal-connect
+ExecCondition=/bin/sh -c '! grep -q Roland /proc/asound/cards'
+ExecStart=/usr/bin/docker-compose up
+# -t 1: the container ignores SIGTERM, don't wait the default 10s
+# (connect-midi.sh waits for this before starting pianoteq)
+ExecStop=/usr/bin/docker-compose down -t 1
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -14,6 +14,9 @@ Nice=-10
 Restart=always
 RestartSec=10
 #PermissionsStartOnly=true
+# only while the piano is on - otherwise the DAC is used by tidal-connect.service
+# (connect-midi.sh starts pianoteq when the piano is turned on)
+ExecCondition=/bin/sh -c 'grep -q Roland /proc/asound/cards'
 ExecStart=/usr/local/bin/start-pianoteq.sh
 ExecStop=/usr/local/bin/stop-pianoteq.sh
 

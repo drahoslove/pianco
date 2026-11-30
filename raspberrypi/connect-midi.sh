@@ -18,6 +18,8 @@ if [ -n "$ROLAND" ] && [ -n "$ANDROID" ]; then
 	aconnect $ROLAND:0 $ANDROID:0
 fi
 
+# the DAC is free for pianoteq only after tidal connect is stopped
+/bin/systemctl stop tidal-connect
 /bin/systemctl start pianoteq
 
 # turn on the leds (retry until gopiano http api is up)
