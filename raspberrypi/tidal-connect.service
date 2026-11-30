@@ -21,6 +21,9 @@ ExecCondition=/bin/sh -c '! grep -q Roland /proc/asound/cards'
 # is applied to the DAC's hardware volume by tidal-volume.service
 ExecStartPre=/usr/local/bin/tidal-volume.sh create
 ExecStart=/usr/bin/docker-compose up
+# keep the DAC running with silence while Tidal is paused (see pi4.asound.conf);
+# waits until the container has written its asound.conf
+ExecStartPost=/bin/sh -c 'for i in $(seq 60); do docker exec tidal-connect grep -q keepalive /etc/asound.conf 2>/dev/null && exec docker exec -d tidal-connect aplay -q -D keepalive -t raw -f S16_LE -c 2 -r 44100 /dev/zero; sleep 1; done; echo "keepalive not started"'
 # -t 1: the container ignores SIGTERM, don't wait the default 10s
 # (connect-midi.sh waits for this before starting pianoteq)
 ExecStop=/usr/bin/docker-compose down -t 1

@@ -9,7 +9,8 @@
 #
 # The Tidal app's volume slider changes the ALSA control "Master" (through the
 # container's speaker controller); this script mirrors it to "Digital":
-#   Master 1..255 -> -90..-24 dB, 0 -> mute  =>  Digital (0.5 dB steps, 207 = 0 dB)
+#   Master 0..255 -> -90..-24 dB  =>  Digital (0.5 dB steps, 207 = 0 dB)
+# 0 is -90 dB (inaudible), not the DAC's mute: engaging the mute pops slightly.
 # -24 dB at full volume keeps the AG03 input from clipping.
 #
 # usage:
@@ -21,7 +22,7 @@ CARD=0
 MASTER=Master
 HW=Digital
 HW_0DB=207 # Digital value of 0 dB
-MIN_DB=-90 # at Master 1
+MIN_DB=-90 # at Master 0
 MAX_DB=-24 # at Master 255
 
 # "Master" is a user control which only exists after some softvol created it;
@@ -52,11 +53,7 @@ mirror() {
 	local v d
 	v=$(amixer -c $CARD cget name=$MASTER 2>/dev/null | sed -n 's/.*: values=\([0-9]*\).*/\1/p')
 	[ -z "$v" ] && return
-	if [ "$v" -eq 0 ]; then
-		d=0 # -103.5 dB, the DAC's minimum
-	else
-		d=$((HW_0DB + 2 * MIN_DB + (v * 2 * (MAX_DB - MIN_DB) + 127) / 255))
-	fi
+	d=$((HW_0DB + 2 * MIN_DB + (v * 2 * (MAX_DB - MIN_DB) + 127) / 255))
 	if [ "$d" != "$last" ]; then
 		amixer -q -c $CARD sset $HW $d && last=$d
 	fi
