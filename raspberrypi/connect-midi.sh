@@ -6,8 +6,6 @@
 # defined by rules in /etc/udev/rules.d/20-midi.rules
 # (started via systemd-run, so it is not limited by udev's sandbox/timeouts)
 
-/bin/systemctl stop raspotify
-
 # connect roland piano with gopiano (waits for both ports to appear)
 /usr/local/bin/connect-gopiano.sh
 

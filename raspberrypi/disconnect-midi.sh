@@ -9,8 +9,6 @@
 /usr/bin/curl -s -m 15 http://127.0.0.1:1212/wled/off
 
 /bin/systemctl stop pianoteq
-sleep 1
-/bin/systemctl start raspotify
 
 echo "Roland OFF `date +'%Y-%m-%d %H:%M:%S'`" >> /home/pi/roland.event.log
 
