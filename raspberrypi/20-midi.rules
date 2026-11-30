@@ -1,10 +1,15 @@
 # put into '/etc/udev/rules.d/'
-# ids obtained from `lsusb`
+# then `sudo udevadm control --reload`
+# ids obtained from `lsusb` (Roland Digital Piano = 0582:01b1)
+
+# Scripts are started via systemd-run, because udev kills anything that runs
+# longer than the event handling (incl. background jobs) and blocks network
+# access - so no need for IPAddressAllow in systemd-udevd.service anymore.
 
 # on connect Roland piano
-# ACTION=="bind", SUBSYSTEM=="snd_seq", ATTRS{idVendor}=="0582", ATTRS{idProduct}=="01b1", RUN+="/usr/local/bin/connect-midi.sh"
-ACTION=="add", SUBSYSTEM=="sound", ENV{DEVNAME}=="/dev/midi1" RUN+="/bin/sh -c 'echo $(date) $(env) >> /tmp/udev-debug.log'", RUN+="/usr/local/bin/connect-midi.sh"
+# (ROLAND_PIANO is remembered in udev db, so the remove rule can match it -
+#  on remove the usb attributes are not available anymore)
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="midi[0-9]*", ATTRS{idVendor}=="0582", ATTRS{idProduct}=="01b1", ENV{ROLAND_PIANO}="1", RUN+="/usr/bin/systemd-run --no-block --collect --description=Roland-connected /usr/local/bin/connect-midi.sh"
 
 # on disconnect Roland piano
-# ACTION=="unbind", SUBSYSTEM=="snd_seq", ATTRS{idVendor}=="0582", ATTRS{idProduct}=="01b1", RUN+="/usr/local/bin/disconnect-midi.sh"
-ACTION=="remove", SUBSYSTEM=="sound", ENV{DEVNAME}=="/dev/midi1" RUN+="/bin/sh -c 'echo $(date) $(env) >> /tmp/udev-debug.log'", RUN+="/usr/local/bin/disconnect-midi.sh"
+ACTION=="remove", SUBSYSTEM=="sound", KERNEL=="midi[0-9]*", ENV{ROLAND_PIANO}=="1", RUN+="/usr/bin/systemd-run --no-block --collect --description=Roland-disconnected /usr/local/bin/disconnect-midi.sh"
