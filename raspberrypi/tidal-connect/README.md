@@ -24,8 +24,9 @@ Notes:
   `Master` to the DAC's hardware volume `Digital` (-90..-24 dB;
   -24 dB at 100 % keeps the AG03 input from clipping) and resets it to 0 dB
   for pianoteq. Volume 0 is -90 dB rather than the DAC's mute, which pops.
-- Pause: Tidal stops its stream, which stops the DAC clock (pop). It plays
-  through dmix instead, and tidal-connect.service runs a silent `keepalive`
-  stream on the same dmix (ExecStartPost), so the DAC keeps running.
+- Pause pops slightly: Tidal stops its stream, which stops the DAC's clock.
+  Keeping the DAC running through dmix + a silent stream avoided it, but
+  dmix in the container's old alsa-lib caused audible artefacts, so it was
+  reverted.
 - Pianoteq and Tidal take turns on the DAC: see pianoteq.service /
   tidal-connect.service (ExecCondition) and connect-midi.sh / disconnect-midi.sh.
