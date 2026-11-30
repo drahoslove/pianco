@@ -37,7 +37,8 @@ ROLAND=$(wait_port "Roland" $ROLAND_WAIT) || {
 	echo "Roland piano not present, nothing to connect"
 	exit 0
 }
-GOPIANO=$(wait_port "'gopiano" $GOPIANO_WAIT) || {
+# (trailing space: aconnect pads port names, so this won't match 'gopiano-out')
+GOPIANO=$(wait_port "'gopiano " $GOPIANO_WAIT) || {
 	echo "gopiano MIDI port not found after ${GOPIANO_WAIT}s, is gopiano.service running?"
 	exit 1
 }
