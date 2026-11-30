@@ -1,0 +1,20 @@
+# put into /etc/systemd/system/
+# then `sudo systemctl daemon-reload && sudo systemctl enable pianoteq-volume`
+#
+# Runs together with pianoteq.service, see pianoteq-volume.py
+
+[Unit]
+Description=Pianoteq volume offset on every loaded preset
+BindsTo=pianoteq.service
+After=pianoteq.service
+
+[Service]
+User=pi
+# +6 dB makes up for the lowered AG03 input gain (see tidal-volume.service)
+Environment=OFFSET_DB=6
+ExecStart=/usr/bin/python3 -u /usr/local/bin/pianoteq-volume.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=pianoteq.service
