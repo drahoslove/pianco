@@ -9,9 +9,8 @@
 #
 # The Tidal app's volume slider changes the ALSA control "Master" (through the
 # container's speaker controller); this script mirrors it to "Digital":
-#   Master 0..255 -> -90..-24 dB  =>  Digital (0.5 dB steps, 207 = 0 dB)
-# 0 is -90 dB (inaudible), not the DAC's mute: engaging the mute pops slightly.
-# -24 dB at full volume keeps the AG03 input from clipping.
+#   Master 0..255 -> MIN_DB..MAX_DB  =>  Digital (0.5 dB steps, 207 = 0 dB)
+# Master 0 is MIN_DB, not the DAC's mute: engaging the mute pops slightly.
 #
 # usage:
 #   tidal-volume.sh create   make sure "Master" exists (ExecStartPre of tidal-connect.service)
@@ -22,8 +21,9 @@ CARD=0
 MASTER=Master
 HW=Digital
 HW_0DB=207 # Digital value of 0 dB
-MIN_DB=-90 # at Master 0
-MAX_DB=-24 # at Master 255
+# volume range of the Tidal slider, whole dB; set in tidal-volume.service
+MIN_DB=${MIN_DB:--66} # at Master 0
+MAX_DB=${MAX_DB:-0}   # at Master 255
 
 # "Master" is a user control which only exists after some softvol created it;
 # create it by briefly opening a softvol on the null device

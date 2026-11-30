@@ -10,6 +10,9 @@ BindsTo=tidal-connect.service
 After=tidal-connect.service
 
 [Service]
+# range of the Tidal volume slider in dB (DAC output; 0 = DAC maximum).
+# Lower MAX_DB if the AG03 input clips at full volume.
+Environment=MIN_DB=-66 MAX_DB=0
 ExecStart=/usr/local/bin/tidal-volume.sh
 Restart=on-failure
 RestartSec=2

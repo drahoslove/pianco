@@ -21,9 +21,9 @@ Notes:
   container's softvol is not used (`pi4.asound.conf` is a plain plug to the
   DAC) because its old alsa-lib (1.1.3) pops at volume 0 and attenuating in
   16 bit loses resolution. tidal-volume.service (../tidal-volume.sh) mirrors
-  `Master` to the DAC's hardware volume `Digital` (-90..-24 dB;
-  -24 dB at 100 % keeps the AG03 input from clipping) and resets it to 0 dB
-  for pianoteq. Volume 0 is -90 dB rather than the DAC's mute, which pops.
+  `Master` to the DAC's hardware volume `Digital` (range set in
+  tidal-volume.service, now -66..0 dB) and resets it to 0 dB for pianoteq.
+  Volume 0 is the bottom of the range rather than the DAC's mute, which pops.
 - Pause pops slightly: Tidal stops its stream, which stops the DAC's clock.
   Keeping the DAC running through dmix + a silent stream avoided it, but
   dmix in the container's old alsa-lib caused audible artefacts, so it was
