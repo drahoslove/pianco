@@ -1,0 +1,17 @@
+# put into /etc/systemd/system/
+# then `sudo systemctl daemon-reload && sudo systemctl enable tidal-volume-guard`
+#
+# Runs together with tidal-connect.service, see tidal-volume-guard.sh
+
+[Unit]
+Description=Keep Tidal Connect volume off exact 0 (avoids popping)
+BindsTo=tidal-connect.service
+After=tidal-connect.service
+
+[Service]
+ExecStart=/usr/local/bin/tidal-volume-guard.sh
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=tidal-connect.service

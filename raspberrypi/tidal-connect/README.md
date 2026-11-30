@@ -10,16 +10,19 @@ Setup:
     cp env ~/tidal-connect/.env
     cp docker-compose.override.yaml ~/tidal-connect/
     cp pi4.asound.conf ~/tidal-connect/userconfig/
-    sudo cp ../tidal-connect.service /etc/systemd/system/
-    sudo systemctl daemon-reload && sudo systemctl enable --now tidal-connect
+    sudo cp ../tidal-volume-guard.sh /usr/local/bin/
+    sudo cp ../tidal-connect.service ../tidal-volume-guard.service /etc/systemd/system/
+    sudo systemctl daemon-reload && sudo systemctl enable --now tidal-connect tidal-volume-guard
 
 Notes:
 - Port 2019 is needed by Tidal Connect (host network); Caddy's admin API
   defaults to it, so the Caddyfile has a global `{ admin localhost:2999 }`.
-- `pi4.asound.conf` limits the volume to -24 dB at 100 % (the AG03 input
+- `pi4.asound.conf` limits the volume to -24 dB at 100 % (-90 dB at the bottom) (the AG03 input
   clipped at full scale) and uses the `Master` softvol control, which is the
   one the Tidal app's volume slider changes.
-- Known issue: volume 0 in the app makes a harsh popping noise (inside the
-  closed-source receiver; the DAC handles digital silence fine). Pause instead.
+- Volume 0 bug: at softvol value 0 the container's old alsa-lib (1.1.3)
+  passes ~40 unattenuated samples per second (harsh "chainsaw" popping).
+  tidal-volume-guard.service (../tidal-volume-guard.sh) watches the control
+  and turns 0 into 1, which is -90 dB with this asound.conf, i.e. silent.
 - Pianoteq and Tidal take turns on the DAC: see pianoteq.service /
   tidal-connect.service (ExecCondition) and connect-midi.sh / disconnect-midi.sh.
