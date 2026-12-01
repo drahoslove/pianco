@@ -1,0 +1,21 @@
+# put into /etc/systemd/system/
+# then `sudo systemctl daemon-reload && sudo systemctl enable wled-audio-sync`
+#
+# Runs together with tidal-connect.service: sends what Tidal plays to WLED's
+# sound reactive effects, see wled-audio-sync.py (needs python3-numpy and the
+# Loopback card, see snd-aloop.conf)
+
+[Unit]
+Description=Tidal audio to WLED sound reactive effects
+BindsTo=tidal-connect.service
+After=tidal-connect.service
+
+[Service]
+Environment=WLED_HOST=192.168.1.3
+ExecStart=/usr/local/bin/wled-audio-sync.py
+User=pi
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=tidal-connect.service
